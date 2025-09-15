@@ -11,8 +11,13 @@
     .btn-primary { background:#2b7; color:#fff; border-color:#2b7; }
     .btn-danger { background:#d44; color:#fff; border-color:#d44; }
     .muted { color:#666; font-size: 90%; }
-    form { display:block; margin:8px 0; }
-    input[type=text], textarea { width: 100%; padding:8px; box-sizing:border-box; margin:6px 0; }
+    form { display:flex; align-items:center; gap:6px; margin:8px 0; }
+    input[type=text], textarea, select {
+        padding:6px;
+        border:1px solid #ccc;
+        border-radius:4px;
+    }
+    select[multiple] { min-width:120px; min-height:60px; }
     .messages { margin: 10px 0; }
     .messages .msg { padding: 8px 10px; border-radius:6px; margin-bottom:6px; }
     .messages .success { background:#e9f9ef; border:1px solid #2b7; }
@@ -28,8 +33,23 @@
       <a class="btn" href="{% url 'blog:post_list' %}">All Posts</a>
       <a class="btn btn-primary" href="{% url 'blog:post_create' %}">New Post</a>
     </nav>
+
+    <!-- Axtarış formu -->
     <form action="{% url 'blog:post_search' %}" method="get" style="margin-left:auto;">
-      <input type="text" name="q" placeholder="Search blog..." value="{{ q|default:'' }}">
+      <!-- Title və content üçün -->
+      <input type="text" name="q" placeholder="Search in title/content..." value="{{ q|default:'' }}">
+
+      <!-- Author üçün -->
+      <input type="text" name="author" placeholder="Author..." value="{{ author_q|default:'' }}">
+
+
+      <select name="tags" multiple>
+        <option value="django" {% if tags_q and 'django' in tags_q %}selected{% endif %}>Django</option>
+        <option value="python" {% if tags_q and 'python' in tags_q %}selected{% endif %}>Python</option>
+        <option value="web" {% if tags_q and 'web' in tags_q %}selected{% endif %}>Web</option>
+        <option value="school" {% if tags_q and 'school' in tags_q %}selected{% endif %}>School</option>
+      </select>
+
       <button class="btn">Axtar</button>
     </form>
   </header>
@@ -39,5 +59,3 @@
   {% block content %}{% endblock %}
 </body>
 </html>
-
-

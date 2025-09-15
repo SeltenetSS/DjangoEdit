@@ -10,4 +10,6 @@ urlpatterns = [
     # path('post/<int:pid>/edit',views.post_edit,name='post_edit'),
     path('post/<int:pid>/delete',views.post_delete,name='post_delete'),
     path('search/',views.post_search,name='post_search'),
+path('post/<int:pid>/edit', views.post_edit, name='post_edit'),
+
 ]

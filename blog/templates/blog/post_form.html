@@ -20,6 +20,7 @@
         <label>Author</label>
         <input type="text" name="author" value="{{ author|default:post.author|default:"anonymous" }}" required/>
 
+
         <button class="btn btn-primary" type="submit">{% if mode == "edit" %} Update {% else %}
             Create {% endif %}</button>
         <a class="btn" href="{% url 'blog:post_list' %}">Go Back</a>

@@ -37,6 +37,7 @@ def post_create(request):
     title = (request.POST.get('title') or "").strip()
     content = (request.POST.get('content') or "").strip()
     author = (request.POST.get('author') or "").strip()
+    tags_raw = request.POST.get('tags')
 
     if not title or not content:
         messages.error(request, 'Title and Content is required')
@@ -70,10 +71,54 @@ def post_delete(request, pid: int):
 
 def post_search(request):
     q = request.GET.get('q')
+    author_q = request.GET.get('author')
+    tags_q = request.GET.getlist('tags')
+
     posts = data.all_posts()
 
     if q:
         q_low = q.lower()
         posts = [p for p in posts if q_low in p.title.lower() or q_low in p.content.lower()]
+
+    return render(request, 'blog/post_list.html', {'posts': posts, "q": q})
+
+
+def post_edit(request, pid: int):
+    post = data.get_post(pid)
+    if not post:
+        return HttpResponseNotFound("Post did not find")
+
+    if request.method == "GET":
+        return render(request, "blog/post_form.html", {"mode": "edit", "post": post})
+
+    # POST
+    title = (request.POST.get('title') or "").strip()
+    content = (request.POST.get('content') or "").strip()
+    author = (request.POST.get('author') or "").strip()
+
+    if not title or not content:
+        messages.error(request, "Title and Content is required")
+        return render(request, "blog/post_form.html",
+                      {"mode": "edit", "post": post, "title": title, "content": content, "author": author})
+
+    updated_post = data.update_post(pid, title, content, author)
+
+    if updated_post:
+        messages.success(request, "Post updated successfully")
+        return redirect(reverse("blog:post_detail", args=[pid]))
+
+    return HttpResponseBadRequest("Error in update operation")
+
+def post_search(request):
+    q = request.GET.get('q')
+    authors = request.GET.getlist('authors')
+    posts = data.all_posts()
+
+    if q:
+        q_low = q.lower()
+        posts = [p for p in posts if q_low in p.title.lower() or q_low in p.content.lower()]
+
+    if authors:
+        posts = [p for p in posts if p.author in authors]
 
     return render(request, 'blog/post_list.html', {'posts': posts, "q": q})

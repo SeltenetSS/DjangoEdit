@@ -9,6 +9,7 @@ class Post:
     title: str
     content: str
     author: str = "anonymous"
+    tags: List[str] = field(default_factory=list)
     created_at: datetime=field(default_factory=datetime.now)
     updated_at: Optional[datetime]=None
 
@@ -30,8 +31,14 @@ def all_posts()->List[Post]:
 def get_post(pid:int)->Optional[Post]:
     return next((p for p in _POSTS if p.id==pid),None)
 
-def add_post(title:str,content:str,author:str="anonymous")->Post:
-    p=Post(id=_next_id(),title=title.strip(),content=content.strip(),author=author.strip() or "anonymous")
+def add_post(title: str, content: str, author: str = "anonymous", tags: Optional[List[str]] = None) ->  Post:
+    p = Post(
+        id=_next_id(),
+        title=title.strip(),
+        content=content.strip(),
+        author=author.strip() or "anonymous",
+        tags=tags or []
+    )
     _POSTS.append(p)
     return p
 
@@ -42,6 +49,7 @@ def update_post(pid:int,title:str,content:str,author:str)->Optional[Post]:
     p.title=title.strip()
     p.content=content.strip()
     p.author=(author.strip() or "anonymous").strip()
+    p.tags=p.tags or []
     p.updated_at=datetime.now()
     return p
 
